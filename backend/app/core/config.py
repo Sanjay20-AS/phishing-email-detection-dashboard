@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
+    # Email Ingestion (Milestone 4.1)
+    max_upload_size_bytes: int = 2 * 1024 * 1024
+    max_email_subject_length: int = 500
+    max_email_body_length: int = 200_000
+
     model_config = SettingsConfigDict(
         env_file=("../.env", ".env"),
         env_file_encoding="utf-8",
