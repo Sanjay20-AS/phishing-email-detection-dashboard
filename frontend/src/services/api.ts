@@ -1,7 +1,13 @@
+import type {
+  AuthUser,
+  LoginRequest,
+  LogoutResponse,
+  TokenResponse,
+} from "../types/auth";
 import type { BackendHealthResponse } from "../types/health";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
-const REQUEST_TIMEOUT_MS = 5000;
+const REQUEST_TIMEOUT_MS = 8000;
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL
@@ -17,7 +23,30 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson<T>(path: string, externalSignal?: AbortSignal): Promise<T> {
+type TokenProvider = () => string | null;
+type UnauthorizedHandler = () => void;
+
+let _getToken: TokenProvider = () => null;
+let _onUnauthorized: UnauthorizedHandler = () => {};
+
+export function configureApiAuth(
+  getToken: TokenProvider,
+  onUnauthorized: UnauthorizedHandler
+): void {
+  _getToken = getToken;
+  _onUnauthorized = onUnauthorized;
+}
+
+interface RequestOptions {
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+  body?: unknown;
+  auth?: boolean;
+  tokenOverride?: string;
+  signal?: AbortSignal;
+}
+
+async function requestJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = "GET", body, auth = false, tokenOverride, signal: externalSignal } = options;
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
@@ -30,16 +59,33 @@ async function requestJson<T>(path: string, externalSignal?: AbortSignal): Promi
     }
   }
 
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (auth) {
+    const token = tokenOverride ?? _getToken();
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-      },
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
 
     if (!response.ok) {
+      if (response.status === 401 && auth && path !== "/api/v1/auth/login") {
+        _onUnauthorized();
+      }
       let detail = `Request failed with status ${response.status}`;
       try {
         const errorBody = (await response.json()) as { detail?: string };
@@ -61,7 +107,7 @@ async function requestJson<T>(path: string, externalSignal?: AbortSignal): Promi
       if (externalSignal?.aborted) {
         throw error;
       }
-      throw new ApiError("Backend health check timed out after 5 seconds.");
+      throw new ApiError("Request timed out. Please try again.");
     }
     throw new ApiError(
       "Unable to reach the backend API. Verify that FastAPI is running and CORS allows this origin."
@@ -73,5 +119,28 @@ async function requestJson<T>(path: string, externalSignal?: AbortSignal): Promi
 }
 
 export function fetchBackendHealth(signal?: AbortSignal): Promise<BackendHealthResponse> {
-  return requestJson<BackendHealthResponse>("/api/v1/health", signal);
+  return requestJson<BackendHealthResponse>("/api/v1/health", { signal });
+}
+
+export function loginUser(credentials: LoginRequest): Promise<TokenResponse> {
+  return requestJson<TokenResponse>("/api/v1/auth/login", {
+    method: "POST",
+    body: credentials,
+    auth: false,
+  });
+}
+
+export function fetchCurrentUser(tokenOverride?: string): Promise<AuthUser> {
+  return requestJson<AuthUser>("/api/v1/auth/me", {
+    method: "GET",
+    auth: true,
+    tokenOverride,
+  });
+}
+
+export function logoutUser(): Promise<LogoutResponse> {
+  return requestJson<LogoutResponse>("/api/v1/auth/logout", {
+    method: "POST",
+    auth: true,
+  });
 }
