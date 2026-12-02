@@ -268,10 +268,44 @@ See [docs/DATASET_CARD.md](docs/DATASET_CARD.md) for dataset composition, fields
 
 ---
 
-## 12. Features Intentionally Deferred to Future Phases
+## 12. Phase 4: Email Analysis, ML Inference & Persistence
 
-- Email `.eml` upload, header/MIME parsing, and URL extraction
-- Rule-based phishing detection heuristics
+### Train and Evaluate the ML Model
+
+From the project root:
+
+```powershell
+backend\.venv\Scripts\python.exe -m ml.train_model
+```
+
+This trains a `TfidfVectorizer` + `LogisticRegression` pipeline on `data/processed/train.csv`, tunes `C` on `validation.csv`, evaluates once on `test.csv`, and saves `ml/models/phishing_tfidf_logreg.joblib` and `ml/models/model_metadata.json`.
+
+### Combined Risk Scoring Methodology
+
+- **Rule Engine:** Evaluates 12 offline rules (`SENDER`, `URL`, `CONTENT`, `HEADER`) with per-category caps.
+- **ML Inference:** Predicts phishing probability `p` in `[0.0, 1.0]` (`ml_score = round(p * 100)`).
+- **Combined Score:** `round(0.55 * rule_risk_score + 0.45 * ml_score)` clamped to `[0, 100]`, mapped to `LOW` (`0–19`), `MEDIUM` (`20–44`), `HIGH` (`45–74`), `CRITICAL` (`75–100`).
+- **Disagreement Preservation:** Both rule findings and ML predictions are preserved alongside `agreement_status` (`AGREE_PHISHING`, `AGREE_BENIGN`, `DISAGREE_RULE_HIGHER`, `DISAGREE_ML_HIGHER`, `ML_UNAVAILABLE`).
+
+### Analysis API Endpoints (`/api/v1/analysis`)
+
+| Method | Endpoint | Permission | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/analysis/upload` | Authenticated | Upload `.eml`, run rules + ML, persist metadata |
+| `POST` | `/api/v1/analysis/text` | Authenticated | Submit text JSON, run rules + ML, persist metadata |
+| `GET` | `/api/v1/analysis/` | Authenticated | Paginated history (Analyst: own; Admin: all) |
+| `GET` | `/api/v1/analysis/stats` | Authenticated | Aggregated stats (Analyst: own; Admin: all) |
+| `GET` | `/api/v1/analysis/{id}` | Authenticated | Detailed record (Analyst: owner-only; Admin: all) |
+
+### Metadata-Only Storage Policy
+
+Raw email bodies, `.eml` files, and attachments are processed in memory and **never** persisted to PostgreSQL or logs.
+
+---
+
+## 13. Features Intentionally Deferred to Future Phases
+
+- Frontend dashboard visualizations and analysis UI
 - Machine-learning model training, evaluation, and inference
 - Analysis history, threat intelligence integrations, and analytics reporting
 - Full security operations dashboard workflows

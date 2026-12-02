@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     max_email_subject_length: int = 500
     max_email_body_length: int = 200_000
 
+    # ML Inference (Milestone 4.3)
+    ml_model_path: str = "../ml/models/phishing_tfidf_logreg.joblib"
+    ml_metadata_path: str = "../ml/models/model_metadata.json"
+
     model_config = SettingsConfigDict(
         env_file=("../.env", ".env"),
         env_file_encoding="utf-8",

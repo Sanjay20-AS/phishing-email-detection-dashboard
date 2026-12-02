@@ -1,0 +1,123 @@
+{
+  "model_version": "1.0.0",
+  "dataset_generator_version": "1.0.0",
+  "trained_at": "2026-12-02T10:48:53.241122+00:00",
+  "training_config": {
+    "algorithm": "LogisticRegression",
+    "best_C": 0.5,
+    "max_iter": 1000,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "positive_class": 1
+  },
+  "feature_config": {
+    "fields": [
+      "subject",
+      "body"
+    ],
+    "vectorizer": "TfidfVectorizer",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 15000,
+    "sublinear_tf": true,
+    "stop_words": "english"
+  },
+  "split_sizes": {
+    "train": 2807,
+    "validation": 596,
+    "test": 597
+  },
+  "validation_metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "confusion_matrix": [
+      [
+        233,
+        0
+      ],
+      [
+        0,
+        363
+      ]
+    ],
+    "classification_report": {
+      "benign": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 233.0
+      },
+      "phishing": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 363.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 596.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 596.0
+      }
+    }
+  },
+  "test_metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "confusion_matrix": [
+      [
+        234,
+        0
+      ],
+      [
+        0,
+        363
+      ]
+    ],
+    "classification_report": {
+      "benign": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 234.0
+      },
+      "phishing": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 363.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 597.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 597.0
+      }
+    }
+  },
+  "artifact_size_bytes": 192927
+}

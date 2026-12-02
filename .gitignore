@@ -44,6 +44,7 @@ pnpm-debug.log*
 # Generated ML model artifacts and large local datasets
 ml/models/*.pkl
 ml/models/*.joblib
+!ml/models/phishing_tfidf_logreg.joblib
 ml/models/*.onnx
 ml/models/*.pt
 ml/models/*.pth

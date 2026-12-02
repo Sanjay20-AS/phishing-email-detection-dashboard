@@ -3,6 +3,9 @@ from collections import defaultdict
 from app.detection.rule_engine import RuleEngine
 from app.schemas.analysis import EmailMetadata, PreprocessedFeatures
 from app.schemas.detection import (
+    AgreementStatus,
+    CombinedRiskAssessmentResult,
+    MLPredictionResult,
     RiskAssessmentResult,
     RuleDetectionResult,
     SeverityLevel,
@@ -28,6 +31,9 @@ RISK_THRESHOLDS: tuple[tuple[int, SeverityLevel], ...] = (
     (20, "MEDIUM"),
     (0, "LOW"),
 )
+
+RULE_WEIGHT = 0.55
+ML_WEIGHT = 0.45
 
 
 def classify_risk_score(score: int) -> SeverityLevel:
@@ -86,7 +92,68 @@ def analyze_email_rules(
     *,
     engine: RuleEngine | None = None,
 ) -> RiskAssessmentResult:
-    """Internal callable service: run rule engine on Milestone 4.1 output and score risk."""
+    """Run rule engine on Milestone 4.1 output and score rule-based risk."""
     active_engine = engine or RuleEngine()
     detection_result = active_engine.evaluate(email_metadata, features)
     return assess_risk(detection_result)
+
+
+def combine_risk_assessment(
+    rule_assessment: RiskAssessmentResult,
+    ml_prediction: MLPredictionResult,
+) -> CombinedRiskAssessmentResult:
+    """Combine rule-based risk and ML prediction deterministically without discarding either."""
+    if not ml_prediction.available or ml_prediction.phishing_probability is None:
+        return CombinedRiskAssessmentResult(
+            rule_risk_score=rule_assessment.risk_score,
+            rule_risk_level=rule_assessment.risk_level,
+            rule_indicators=rule_assessment.indicators,
+            rule_category_breakdown=rule_assessment.category_breakdown,
+            ml_prediction=ml_prediction,
+            final_risk_score=rule_assessment.risk_score,
+            final_risk_level=rule_assessment.risk_level,
+            agreement_status="ML_UNAVAILABLE",
+            explanation=(
+                f"{rule_assessment.explanation} "
+                f"ML prediction unavailable ({ml_prediction.error_reason}); "
+                f"final risk reflects rule-based assessment."
+            ),
+        )
+
+    ml_score = round(ml_prediction.phishing_probability * 100)
+    final_score = min(
+        100,
+        max(0, round(RULE_WEIGHT * rule_assessment.risk_score + ML_WEIGHT * ml_score)),
+    )
+    final_level = classify_risk_score(final_score)
+
+    rule_flagged = rule_assessment.risk_score >= 45
+    ml_flagged = ml_prediction.predicted_label == 1
+
+    if rule_flagged and ml_flagged:
+        agreement: AgreementStatus = "AGREE_PHISHING"
+    elif not rule_flagged and not ml_flagged:
+        agreement = "AGREE_BENIGN"
+    elif rule_flagged and not ml_flagged:
+        agreement = "DISAGREE_RULE_HIGHER"
+    else:
+        agreement = "DISAGREE_ML_HIGHER"
+
+    explanation = (
+        f"Final {final_level} risk (score {final_score}/100) combining "
+        f"rule score {rule_assessment.risk_score}/100 ({rule_assessment.risk_level}) "
+        f"and ML phishing probability {ml_prediction.phishing_probability:.2f} "
+        f"({ml_prediction.predicted_class}). Agreement: {agreement}."
+    )
+
+    return CombinedRiskAssessmentResult(
+        rule_risk_score=rule_assessment.risk_score,
+        rule_risk_level=rule_assessment.risk_level,
+        rule_indicators=rule_assessment.indicators,
+        rule_category_breakdown=rule_assessment.category_breakdown,
+        ml_prediction=ml_prediction,
+        final_risk_score=final_score,
+        final_risk_level=final_level,
+        agreement_status=agreement,
+        explanation=explanation,
+    )
