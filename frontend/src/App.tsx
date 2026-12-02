@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { AnalysisPage } from "./pages/AnalysisPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { UnauthorizedPage } from "./pages/UnauthorizedPage";
@@ -18,27 +20,8 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route
-          path="/dashboard"
-          element={
-            <PlaceholderPage
-              title="Security Operations Dashboard"
-              milestone="Milestone 5.2 — Planned"
-              description="Overview analytics, risk distributions, and recent detection summaries will be implemented in Milestone 5.2."
-              showHealthCard
-            />
-          }
-        />
-        <Route
-          path="/analysis"
-          element={
-            <PlaceholderPage
-              title="Email Analysis"
-              milestone="Milestone 5.3 — Planned"
-              description="The .eml upload and manual email submission workflow will be implemented in Milestone 5.3."
-            />
-          }
-        />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/analysis" element={<AnalysisPage />} />
         <Route
           path="/history"
           element={

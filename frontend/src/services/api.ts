@@ -1,4 +1,9 @@
 import type {
+  AnalysisStatsResponse,
+  EmailAnalysisResponse,
+  ManualEmailRequest,
+} from "../types/analysis";
+import type {
   AuthUser,
   LoginRequest,
   LogoutResponse,
@@ -63,7 +68,7 @@ async function requestJson<T>(path: string, options: RequestOptions = {}): Promi
     Accept: "application/json",
   };
 
-  if (body !== undefined) {
+  if (body !== undefined && !(body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
   }
 
@@ -78,7 +83,12 @@ async function requestJson<T>(path: string, options: RequestOptions = {}): Promi
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body:
+        body === undefined
+          ? undefined
+          : body instanceof FormData
+            ? body
+            : JSON.stringify(body),
       signal: controller.signal,
     });
 
@@ -141,6 +151,34 @@ export function fetchCurrentUser(tokenOverride?: string): Promise<AuthUser> {
 export function logoutUser(): Promise<LogoutResponse> {
   return requestJson<LogoutResponse>("/api/v1/auth/logout", {
     method: "POST",
+    auth: true,
+  });
+}
+
+export function fetchAnalysisStats(signal?: AbortSignal): Promise<AnalysisStatsResponse> {
+  return requestJson<AnalysisStatsResponse>("/api/v1/analysis/stats", {
+    method: "GET",
+    auth: true,
+    signal,
+  });
+}
+
+export function uploadEmlFile(file: File): Promise<EmailAnalysisResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return requestJson<EmailAnalysisResponse>("/api/v1/analysis/upload", {
+    method: "POST",
+    body: formData,
+    auth: true,
+  });
+}
+
+export function submitManualEmail(
+  payload: ManualEmailRequest
+): Promise<EmailAnalysisResponse> {
+  return requestJson<EmailAnalysisResponse>("/api/v1/analysis/text", {
+    method: "POST",
+    body: payload,
     auth: true,
   });
 }
