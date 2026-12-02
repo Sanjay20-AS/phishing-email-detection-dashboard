@@ -1,0 +1,47 @@
+[
+  {
+    "name": "credential_phishing",
+    "sender": "security@auth-portal.test",
+    "sender_display_name": "IT Support <helpdesk@corp-mail.test>",
+    "reply_to": "collect@external-drop.test",
+    "subject": "Urgent: Verify your CorpMail password within 4 hours",
+    "body": "Unusual sign-in detected. Verify your credentials at http://192.0.2.10:8080/sso/login to avoid lockout."
+  },
+  {
+    "name": "payment_invoice_fraud",
+    "sender": "billing@ap-invoices.test",
+    "subject": "Overdue Invoice REF-901 — Immediate Remittance",
+    "body": "Your invoice is past-due. Please settle via https://vendor-remit.test/pay/REF-901 immediately."
+  },
+  {
+    "name": "delivery_parcel_phishing",
+    "sender": "dispatch@parcel-track.test",
+    "subject": "Delivery attempt failed — Tracking REF-442",
+    "body": "Your parcel is held at the distribution hub. Confirm your shipping address and customs fee at https://express-route.test/track/REF-442."
+  },
+  {
+    "name": "account_impersonation",
+    "sender": "cfo.desk@exec-office.test",
+    "sender_display_name": "CFO <cfo@acme-corp.test>",
+    "subject": "Confidential: Urgent wire review",
+    "body": "Please handle this urgent invoice remittance today at https://exec-office.test/portal/123."
+  },
+  {
+    "name": "benign_business_notification",
+    "sender": "ci-bot@ci-notify.test",
+    "subject": "[CI] Build #412 succeeded for Workspace",
+    "body": "Automated notification: Workspace pipeline 412 completed with 0 errors. View log at https://ci-notify.test/runs/412."
+  },
+  {
+    "name": "benign_personal_email",
+    "sender": "sam.taylor@personal-mail.test",
+    "subject": "Weekend dinner plans",
+    "body": "Hope your week is going well! Are we still on for dinner this Saturday?"
+  },
+  {
+    "name": "benign_with_suspicious_word",
+    "sender": "alex.morgan@acme-corp.test",
+    "subject": "Sprint planning notes",
+    "body": "Thanks everyone for joining. Remember to keep your password manager updated for the new sprint."
+  }
+]

@@ -29,7 +29,10 @@ class EmailMetadata(BaseModel):
     """Metadata extracted from an uploaded or manually submitted email."""
 
     sender: str
+    sender_display_name: str | None = None
     recipient: str | None = None
+    reply_to: str | None = None
+    return_path: str | None = None
     subject: str
     has_html: bool = False
     attachment_count: int = 0

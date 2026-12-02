@@ -61,12 +61,21 @@ def parse_eml_bytes(raw_bytes: bytes) -> EmailAnalysisIngestionResponse:
         ) from exc
 
     raw_from = _decode_mime_header(msg.get("From"))
-    _, parsed_sender = parseaddr(raw_from)
+    display_name, parsed_sender = parseaddr(raw_from)
     sender = (parsed_sender or raw_from).strip()
+    sender_display_name = display_name.strip() or None
 
     raw_to = _decode_mime_header(msg.get("To"))
     _, parsed_recipient = parseaddr(raw_to)
     recipient = (parsed_recipient or raw_to).strip() or None
+
+    raw_reply_to = _decode_mime_header(msg.get("Reply-To"))
+    _, parsed_reply_to = parseaddr(raw_reply_to)
+    reply_to = (parsed_reply_to or raw_reply_to).strip() or None
+
+    raw_return_path = _decode_mime_header(msg.get("Return-Path"))
+    _, parsed_return_path = parseaddr(raw_return_path)
+    return_path = (parsed_return_path or raw_return_path).strip() or None
 
     subject = _decode_mime_header(msg.get("Subject")) or "(no subject)"
 
@@ -112,7 +121,10 @@ def parse_eml_bytes(raw_bytes: bytes) -> EmailAnalysisIngestionResponse:
         status="processed",
         email_metadata=EmailMetadata(
             sender=sender or "unknown@invalid.test",
+            sender_display_name=sender_display_name,
             recipient=recipient,
+            reply_to=reply_to,
+            return_path=return_path,
             subject=subject,
             has_html=bool(html_text),
             attachment_count=attachment_count,
