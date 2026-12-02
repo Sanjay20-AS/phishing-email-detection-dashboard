@@ -1,0 +1,212 @@
+# Phishing Email Detection & Awareness Dashboard
+
+## 1. Project Overview
+
+The **Phishing Email Detection & Awareness Dashboard** is a local-first cybersecurity platform designed to inspect suspicious emails, detect phishing indicators through rule-based heuristics and machine learning models, and surface actionable security awareness insights for analysts and end users.
+
+Phase 1 establishes the foundational full-stack architecture, local Windows 11 development environment, versioned backend API, frontend application shell, and verified frontend-to-backend health communication.
+
+---
+
+## 2. Project Objective
+
+- Provide a clean, modular separation between the **FastAPI** backend, **React + TypeScript** frontend, **data** assets, and **ML** pipelines.
+- Enforce environment-driven configuration and strict repository hygiene from day one.
+- Validate end-to-end local connectivity between the dashboard UI and the backend API before introducing database persistence, authentication, and phishing detection engines.
+
+---
+
+## 3. Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Operating System | Windows 11 |
+| Backend Runtime | Python 3.12+ (verified on Python 3.13.2) |
+| Backend Framework | FastAPI, Uvicorn, Pydantic Settings |
+| Backend Testing | pytest, httpx |
+| Frontend Framework | React 19, TypeScript |
+| Frontend Build Tool | Vite 6 |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) |
+| Version Control | Git |
+
+---
+
+## 4. Project Directory Structure
+
+```text
+phishing-email-detection-and-awareness-dashboard/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── health.py
+│   │   │       └── router.py
+│   │   ├── core/
+│   │   │   └── config.py
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   │   └── health.py
+│   │   ├── services/
+│   │   │   └── health_service.py
+│   │   └── main.py
+│   ├── tests/
+│   │   └── test_health.py
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── BackendStatusCard.tsx
+│   │   │   └── Header.tsx
+│   │   ├── hooks/
+│   │   │   └── useBackendHealth.ts
+│   │   ├── pages/
+│   │   │   └── LandingPage.tsx
+│   │   ├── services/
+│   │   │   └── api.ts
+│   │   ├── types/
+│   │   │   └── health.ts
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   ├── main.tsx
+│   │   └── vite-env.d.ts
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── vite.config.ts
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   └── synthetic/
+├── ml/
+│   ├── training/
+│   ├── evaluation/
+│   └── models/
+├── docs/
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 5. Prerequisites
+
+- **Windows 11** with PowerShell
+- **Python 3.12+** (if multiple Python versions are installed, ensure Python 3.12+ is used when creating `.venv`)
+- **Node.js 20+** and **npm 10+**
+- **Git 2.40+**
+
+---
+
+## 6. Windows 11 Setup Instructions
+
+1. Open PowerShell in the project root directory.
+2. (Optional) Create a local `.env` file from `.env.example` if you want to customize ports, CORS origins, or API URLs:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+> Both the backend and frontend include safe local development defaults even if `.env` is not present. Never commit `.env` files to Git.
+
+---
+
+## 7. Backend Installation and Startup
+
+Run the following PowerShell commands from the project root:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+> **Note for multi-Python Windows environments:** If `python --version` reports an older version (such as Python 3.11), replace `python -m venv .venv` with the full path to your Python 3.12+ executable, for example:
+> `& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" -m venv .venv`
+
+Once running, the backend listens at `http://127.0.0.1:8000` by default:
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- ReDoc: `http://127.0.0.1:8000/redoc`
+- OpenAPI JSON: `http://127.0.0.1:8000/openapi.json`
+
+To run the backend test suite (inside `backend` with `.venv` activated):
+
+```powershell
+pytest
+```
+
+---
+
+## 8. Frontend Installation and Startup
+
+In a second PowerShell terminal, run from the project root:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Once running, Vite serves the dashboard at `http://localhost:5173` (or `http://127.0.0.1:5173`).
+
+To verify TypeScript compilation and build the production bundle:
+
+```powershell
+npm run typecheck
+npm run build
+```
+
+---
+
+## 9. API Health-Check Instructions
+
+With the backend running, query the health endpoint in PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -Method Get
+```
+
+Expected JSON response (`200 OK`):
+
+```json
+{
+  "status": "healthy",
+  "application": "Phishing Email Detection Dashboard",
+  "version": "0.1.0",
+  "environment": "development",
+  "timestamp": "2026-12-02T07:30:00.000000Z"
+}
+```
+
+With both backend and frontend running, open `http://localhost:5173` (or `http://127.0.0.1:5173`) in your browser. The header badge and **FastAPI Service Health** panel will automatically query `/api/v1/health` and display live connectivity status, or display a structured connection error when the backend is stopped.
+
+---
+
+## 10. Current Implementation Scope (Phase 1)
+
+- Clean monorepo directory scaffold (`backend`, `frontend`, `data`, `ml`, `docs`)
+- FastAPI backend initialization with `pydantic-settings` environment configuration
+- CORS middleware configured for local Vite frontend origins
+- `GET /api/v1/health` endpoint with structured `503` error handling and OpenAPI docs
+- Backend unit and integration tests using `pytest` and `httpx`
+- React + TypeScript + Vite + Tailwind CSS landing shell
+- Centralized frontend API service consuming `VITE_API_BASE_URL`
+- Live backend health check hook with loading, connected, and failure states
+- `.env.example` and `.gitignore` configuration
+
+---
+
+## 11. Features Intentionally Deferred to Future Phases
+
+- PostgreSQL database and Docker database setup
+- Analyst authentication, JWT sessions, and account management
+- Email `.eml` upload, header/MIME parsing, and URL extraction
+- Synthetic phishing/benign dataset generation
+- Rule-based phishing detection heuristics
+- Machine-learning model training, evaluation, and inference
+- Analysis history, threat intelligence integrations, and analytics reporting
+- Full security operations dashboard workflows

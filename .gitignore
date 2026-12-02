@@ -1,0 +1,76 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.installed.cfg
+*.egg
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node.js and frontend build output
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+*.local
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Generated ML model artifacts and large local datasets
+ml/models/*.pkl
+ml/models/*.joblib
+ml/models/*.onnx
+ml/models/*.pt
+ml/models/*.pth
+ml/models/*.h5
+ml/models/*.bin
+ml/models/*.safetensors
+*.pkl
+*.joblib
+*.onnx
+*.h5
+data/raw/*
+data/processed/*
+data/synthetic/*
+
+# Temporary and OS files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE-specific unnecessary files
+.vscode/
+.idea/
+*.code-workspace
+*.iml
