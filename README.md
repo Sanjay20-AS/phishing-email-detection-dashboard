@@ -186,24 +186,66 @@ With both backend and frontend running, open `http://localhost:5173` (or `http:/
 
 ---
 
-## 10. Current Implementation Scope (Phase 1)
+## 10. Phase 2: PostgreSQL, Authentication, RBAC & Audit Logging
 
-- Clean monorepo directory scaffold (`backend`, `frontend`, `data`, `ml`, `docs`)
-- FastAPI backend initialization with `pydantic-settings` environment configuration
-- CORS middleware configured for local Vite frontend origins
-- `GET /api/v1/health` endpoint with structured `503` error handling and OpenAPI docs
-- Backend unit and integration tests using `pytest` and `httpx`
-- React + TypeScript + Vite + Tailwind CSS landing shell
-- Centralized frontend API service consuming `VITE_API_BASE_URL`
-- Live backend health check hook with loading, connected, and failure states
-- `.env.example` and `.gitignore` configuration
+Phase 2 extends the backend with:
+- **PostgreSQL 16** via Docker Compose (`backend/docker-compose.yml`) with named volume persistence (`phishing_dashboard_pg_data`).
+- **SQLAlchemy 2.x** synchronous ORM models (`users`, `audit_logs`) and **Alembic** migrations (`backend/alembic/`).
+- **Argon2** password hashing (minimum 12 characters) and **PyJWT** (`HS256`, 30-minute default expiration) stateless authentication.
+- **Role-Based Access Control (RBAC)** with `ADMIN` and `ANALYST` roles.
+- **Immutable security audit logging** (`LOGIN_SUCCESS`, `LOGIN_FAILURE`, `ANALYST_CREATED`, `ACCOUNT_ACTIVATED`, `ACCOUNT_DEACTIVATED`).
+
+See [docs/AUTHENTICATION_AND_SECURITY.md](docs/AUTHENTICATION_AND_SECURITY.md) for security design details and stateless logout limitations.
+
+### Start and Stop PostgreSQL (Docker Compose)
+
+```powershell
+cd backend
+docker compose up -d
+docker compose ps
+```
+
+To stop PostgreSQL (preserving the named volume):
+
+```powershell
+cd backend
+docker compose down
+```
+
+### Run Alembic Migrations
+
+Ensure `DATABASE_URL` is configured in `.env`, then run from `backend/` with `.venv` activated:
+
+```powershell
+alembic upgrade head
+alembic current
+```
+
+### Create Initial Administrator Account
+
+```powershell
+cd backend
+.venv\Scripts\Activate.ps1
+python -m app.cli create-admin
+```
+
+### Phase 2 API Endpoints (`/api/v1`)
+
+| Method | Endpoint | Permission | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate and receive HS256 JWT |
+| `GET` | `/api/v1/auth/me` | Authenticated | Return current user profile |
+| `POST` | `/api/v1/auth/logout` | Authenticated | Stateless logout acknowledgment |
+| `POST` | `/api/v1/users/` | Admin | Create `ANALYST` account |
+| `GET` | `/api/v1/users/` | Admin | Paginated user listing |
+| `GET` | `/api/v1/users/{user_id}` | Admin | Retrieve user by ID |
+| `PATCH` | `/api/v1/users/{user_id}/status` | Admin | Activate/deactivate account |
+| `GET` | `/api/v1/admin/audit-logs` | Admin | Paginated audit log listing |
 
 ---
 
 ## 11. Features Intentionally Deferred to Future Phases
 
-- PostgreSQL database and Docker database setup
-- Analyst authentication, JWT sessions, and account management
 - Email `.eml` upload, header/MIME parsing, and URL extraction
 - Synthetic phishing/benign dataset generation
 - Rule-based phishing detection heuristics

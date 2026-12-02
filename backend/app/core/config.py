@@ -9,12 +9,23 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     app_name: str = "Phishing Email Detection Dashboard"
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
     app_env: Literal["development", "staging", "production", "test"] = "development"
     debug: bool = True
 
     api_v1_prefix: str = "/api/v1"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # Database
+    database_url: str = ""
+    db_pool_size: int = 5
+    db_max_overflow: int = 10
+    db_pool_pre_ping: bool = True
+
+    # JWT Authentication
+    jwt_secret_key: str = ""
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
 
     model_config = SettingsConfigDict(
         env_file=("../.env", ".env"),

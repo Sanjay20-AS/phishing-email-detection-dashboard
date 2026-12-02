@@ -14,7 +14,7 @@ def test_health_check_returns_healthy_status() -> None:
     payload = response.json()
     assert payload["status"] == "healthy"
     assert payload["application"] == "Phishing Email Detection Dashboard"
-    assert payload["version"] == "0.1.0"
+    assert payload["version"] == "0.2.0"
     assert payload["environment"] == "development"
     assert "timestamp" in payload
     assert "database" not in payload
