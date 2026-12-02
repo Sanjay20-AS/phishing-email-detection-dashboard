@@ -3,71 +3,50 @@ import { AppLayout } from "./components/AppLayout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { AnalysisPage } from "./pages/AnalysisPage";
+import { AuditLogsPage } from "./pages/AuditLogsPage";
+import { AwarenessPage } from "./pages/AwarenessPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { HistoryDetailPage } from "./pages/HistoryDetailPage";
+import { HistoryPage } from "./pages/HistoryPage";
 import { LoginPage } from "./pages/LoginPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { UnauthorizedPage } from "./pages/UnauthorizedPage";
+import { UsersPage } from "./pages/UsersPage";
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+        <Route path="/login" element={<LoginPage />} />
 
-      <Route
-        element={
-          <ProtectedRoute>
-            <AppLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/analysis" element={<AnalysisPage />} />
         <Route
-          path="/history"
           element={
-            <PlaceholderPage
-              title="Analysis History"
-              milestone="Milestone 5.4 — Planned"
-              description="Searchable, paginated analysis history and detailed inspection reports will be implemented in Milestone 5.4."
-            />
-          }
-        />
-        <Route
-          path="/users"
-          element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
-              <PlaceholderPage
-                title="User Management"
-                milestone="Milestone 5.5 — Planned"
-                description="Administrator user creation and account activation controls will be implemented in Milestone 5.5."
-              />
+            <ProtectedRoute>
+              <AppLayout />
             </ProtectedRoute>
           }
-        />
-        <Route
-          path="/audit-logs"
-          element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
-              <PlaceholderPage
-                title="Security Audit Logs"
-                milestone="Milestone 5.5 — Planned"
-                description="Administrator security audit log viewer will be implemented in Milestone 5.5."
-              />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/awareness"
-          element={
-            <PlaceholderPage
-              title="Phishing Awareness Center"
-              milestone="Milestone 5.5 — Planned"
-              description="Security awareness guidance and phishing indicator training will be implemented in Milestone 5.5."
-            />
-          }
-        />
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
-      </Route>
+        >
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/analysis" element={<AnalysisPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/history/:id" element={<HistoryDetailPage />} />
+          <Route
+            path="/users"
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN"]}>
+                <UsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/audit-logs"
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN"]}>
+                <AuditLogsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/awareness" element={<AwarenessPage />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

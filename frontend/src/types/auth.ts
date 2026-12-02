@@ -24,3 +24,17 @@ export interface TokenResponse {
 export interface LogoutResponse {
   message: string;
 }
+
+
+export interface PaginatedUsersResponse {
+  items: AuthUser[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface AnalystCreateRequest {
+  username: string;
+  email: string;
+  password: string;
+}

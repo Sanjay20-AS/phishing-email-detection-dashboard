@@ -1,12 +1,17 @@
 import type {
+  AnalysisDetailResponse,
   AnalysisStatsResponse,
   EmailAnalysisResponse,
   ManualEmailRequest,
+  PaginatedAnalysisHistoryResponse,
+  PaginatedAuditLogsResponse,
 } from "../types/analysis";
 import type {
+  AnalystCreateRequest,
   AuthUser,
   LoginRequest,
   LogoutResponse,
+  PaginatedUsersResponse,
   TokenResponse,
 } from "../types/auth";
 import type { BackendHealthResponse } from "../types/health";
@@ -181,4 +186,65 @@ export function submitManualEmail(
     body: payload,
     auth: true,
   });
+}
+
+
+export function fetchAnalysisHistory(
+  page = 1,
+  pageSize = 20,
+  signal?: AbortSignal
+): Promise<PaginatedAnalysisHistoryResponse> {
+  return requestJson<PaginatedAnalysisHistoryResponse>(
+    `/api/v1/analysis/?page=${page}&page_size=${pageSize}`,
+    { method: "GET", auth: true, signal }
+  );
+}
+
+export function fetchAnalysisDetail(
+  analysisId: number,
+  signal?: AbortSignal
+): Promise<AnalysisDetailResponse> {
+  return requestJson<AnalysisDetailResponse>(`/api/v1/analysis/${analysisId}`, {
+    method: "GET",
+    auth: true,
+    signal,
+  });
+}
+
+export function fetchUsers(
+  page = 1,
+  pageSize = 20,
+  signal?: AbortSignal
+): Promise<PaginatedUsersResponse> {
+  return requestJson<PaginatedUsersResponse>(
+    `/api/v1/users/?page=${page}&page_size=${pageSize}`,
+    { method: "GET", auth: true, signal }
+  );
+}
+
+export function createAnalystUser(payload: AnalystCreateRequest): Promise<AuthUser> {
+  return requestJson<AuthUser>("/api/v1/users/", {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
+}
+
+export function updateUserStatus(userId: number, isActive: boolean): Promise<AuthUser> {
+  return requestJson<AuthUser>(`/api/v1/users/${userId}/status`, {
+    method: "PATCH",
+    body: { is_active: isActive },
+    auth: true,
+  });
+}
+
+export function fetchAuditLogs(
+  page = 1,
+  pageSize = 20,
+  signal?: AbortSignal
+): Promise<PaginatedAuditLogsResponse> {
+  return requestJson<PaginatedAuditLogsResponse>(
+    `/api/v1/admin/audit-logs?page=${page}&page_size=${pageSize}`,
+    { method: "GET", auth: true, signal }
+  );
 }

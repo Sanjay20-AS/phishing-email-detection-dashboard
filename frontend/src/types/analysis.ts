@@ -89,3 +89,62 @@ export interface EmailAnalysisResponse {
   risk_assessment: CombinedRiskAssessmentResult | null;
   message: string;
 }
+
+
+export interface AnalysisSummaryItem {
+  id: number;
+  user_id: number;
+  sender_email: string;
+  sender_display_name: string | null;
+  subject: string;
+  submission_method: string;
+  rule_risk_score: number;
+  rule_risk_level: RiskLevel;
+  ml_predicted_label: number | null;
+  ml_phishing_probability: number | null;
+  final_risk_score: number;
+  final_risk_level: RiskLevel;
+  agreement_status: AgreementStatus;
+  model_version: string;
+  created_at: string;
+}
+
+export interface PaginatedAnalysisHistoryResponse {
+  items: AnalysisSummaryItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface IndicatorDetailItem {
+  id: number;
+  rule_id: string;
+  indicator_type: string;
+  title: string;
+  description: string;
+  severity: RiskLevel;
+  evidence: string;
+}
+
+export interface AnalysisDetailResponse extends AnalysisSummaryItem {
+  indicators: IndicatorDetailItem[];
+  rule_engine_result: Record<string, unknown> | null;
+  ml_result: Record<string, unknown> | null;
+  combined_decision: Record<string, unknown> | null;
+}
+
+export interface AuditLogItem {
+  id: number;
+  user_id: number | null;
+  event_type: string;
+  ip_address: string | null;
+  timestamp: string;
+  metadata: Record<string, unknown> | null;
+}
+
+export interface PaginatedAuditLogsResponse {
+  items: AuditLogItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
