@@ -57,6 +57,7 @@ ml/models/*.safetensors
 data/raw/*
 data/processed/*
 data/synthetic/*
+!data/synthetic/generated_emails.csv
 
 # Temporary and OS files
 *.log

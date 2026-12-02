@@ -244,10 +244,33 @@ python -m app.cli create-admin
 
 ---
 
-## 11. Features Intentionally Deferred to Future Phases
+## 11. Phase 3: Synthetic Dataset Generation & Preparation
+
+Generate the deterministic 4,000-sample synthetic email dataset (`data/synthetic/generated_emails.csv`) from the project root:
+
+```powershell
+backend\.venv\Scripts\python.exe -m ml.generate_dataset
+```
+
+Prepare group-isolated (`scenario_id`) train/validation/test splits in `data/processed/`:
+
+```powershell
+backend\.venv\Scripts\python.exe -m ml.prepare_dataset
+```
+
+Run the Phase 3 dataset pipeline tests:
+
+```powershell
+backend\.venv\Scripts\pytest.exe ml\tests\test_dataset_pipeline.py -v
+```
+
+See [docs/DATASET_CARD.md](docs/DATASET_CARD.md) for dataset composition, fields, splitting methodology, and limitations.
+
+---
+
+## 12. Features Intentionally Deferred to Future Phases
 
 - Email `.eml` upload, header/MIME parsing, and URL extraction
-- Synthetic phishing/benign dataset generation
 - Rule-based phishing detection heuristics
 - Machine-learning model training, evaluation, and inference
 - Analysis history, threat intelligence integrations, and analytics reporting
